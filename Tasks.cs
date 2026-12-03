@@ -42,29 +42,46 @@ public static class Tasks
     // ================= Task 3. HashSet =================
 
     /// For each movie in the list find out which viewers watched it:
-    /// all of them, some of them, or none.
+    /// all of them, some of them, or none. Uses HashSet set operations.
     public static void MoviesOf(HashSet<string> movies,
                                 Dictionary<string, HashSet<string>> viewersMovies)
     {
+        // movies watched by every viewer: start from the full list
+        // and intersect with each viewer's set
+        var watchedByAll = new HashSet<string>(movies);
+        foreach (var viewer in viewersMovies.Values)
+        {
+            watchedByAll.IntersectWith(viewer);
+        }
+
+        // movies watched by at least one viewer: union of all viewer sets
+        var watchedBySomeone = new HashSet<string>();
+        foreach (var viewer in viewersMovies.Values)
+        {
+            watchedBySomeone.UnionWith(viewer);
+        }
+
+        // movies watched by no one: everything not watched by someone
+        var watchedByNone = new HashSet<string>(movies);
+        watchedByNone.ExceptWith(watchedBySomeone);
+
         foreach (string movie in movies)
         {
-            var watchers = from viewer in viewersMovies
-                           where viewer.Value.Contains(movie)
-                           select viewer.Key;
-
-            List<string> names = watchers.ToList();
-
-            if (names.Count == viewersMovies.Count)
+            if (watchedByAll.Contains(movie))
             {
                 Console.WriteLine($"{movie} - watched by all viewers");
             }
-            else if (names.Count > 0)
+            else if (watchedByNone.Contains(movie))
             {
-                Console.WriteLine($"{movie} - watched by some: {string.Join(", ", names)}");
+                Console.WriteLine($"{movie} - watched by none");
             }
             else
             {
-                Console.WriteLine($"{movie} - watched by none");
+                // watched by someone but not everyone
+                var watchers = from viewer in viewersMovies
+                               where viewer.Value.Contains(movie)
+                               select viewer.Key;
+                Console.WriteLine($"{movie} - watched by some: {string.Join(", ", watchers)}");
             }
         }
     }
